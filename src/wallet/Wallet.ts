@@ -134,8 +134,7 @@ export interface ExactConditionalSwapOutputGroup {
 }
 
 export type ConditionalSwapOutputGroup =
-  | GeneratedConditionalSwapOutputGroup
-  | ExactConditionalSwapOutputGroup;
+  GeneratedConditionalSwapOutputGroup | ExactConditionalSwapOutputGroup;
 
 export interface ConditionalSwapOptions {
   /**

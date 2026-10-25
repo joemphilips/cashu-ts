@@ -296,29 +296,25 @@ function toV4CborTemplate(token: Token): TokenV4Template {
   const tokenTemplate: TokenV4Template = {
     m: mint,
     u: token.unit || 'sat',
-    t: Object.keys(idMap).map(
-      (id: string): V4InnerToken => ({
-        i: hexToBytes(id),
-        p: idMap[id].map(
-          (p: Proof): V4ProofTemplate => ({
-            a: p.amount.toBigInt(),
-            s: p.secret,
-            c: hexToBytes(p.C),
-            ...(p.dleq && {
-              d: toV4CborDleq(p.dleq),
-            }),
-            ...(p.p2pk_e && {
-              pe: hexToBytes(p.p2pk_e),
-            }),
-            ...(p.witness && {
-              // A decoded token's witness is already the wire string; stringifying it again
-              // would nest it, and the mint cannot parse what comes back.
-              w: typeof p.witness === 'string' ? p.witness : JSON.stringify(p.witness),
-            }),
-          }),
-        ),
-      }),
-    ),
+    t: Object.keys(idMap).map((id: string): V4InnerToken => ({
+      i: hexToBytes(id),
+      p: idMap[id].map((p: Proof): V4ProofTemplate => ({
+        a: p.amount.toBigInt(),
+        s: p.secret,
+        c: hexToBytes(p.C),
+        ...(p.dleq && {
+          d: toV4CborDleq(p.dleq),
+        }),
+        ...(p.p2pk_e && {
+          pe: hexToBytes(p.p2pk_e),
+        }),
+        ...(p.witness && {
+          // A decoded token's witness is already the wire string; stringifying it again
+          // would nest it, and the mint cannot parse what comes back.
+          w: typeof p.witness === 'string' ? p.witness : JSON.stringify(p.witness),
+        }),
+      })),
+    })),
   } as TokenV4Template;
   if (token.memo) {
     tokenTemplate.d = token.memo;
@@ -1043,7 +1039,7 @@ export function bolt11PaymentHash(pr: string): string {
   // BOLT 11: a 7-word timestamp, then tagged fields (type, 10-bit length, data), then a
   // 104-word signature. The payment hash is type 1, 52 words.
   const end = words.length - 104;
-  for (let i = 7; i + 3 <= end; ) {
+  for (let i = 7; i + 3 <= end;) {
     const type = words[i];
     const len = (words[i + 1] << 5) | words[i + 2];
     const next = i + 3 + len;

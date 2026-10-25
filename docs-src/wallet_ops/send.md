@@ -93,9 +93,7 @@ const { keep, send } = await wallet.ops
 ## 6) Fully custom OutputData (prebuilt)
 
 ```ts
-const mySendData: OutputData[] = [
-  /* amounts must sum to 15 */
-];
+const mySendData: OutputData[] = [/* amounts must sum to 15 */];
 
 const { keep, send } = await wallet.ops.send(15, myProofs).asCustom(mySendData).run();
 ```

@@ -38,12 +38,7 @@ const CONDITION_TAGS = new Set([
 ]);
 
 type CanonicalValue =
-  | null
-  | boolean
-  | number
-  | string
-  | CanonicalValue[]
-  | { [key: string]: CanonicalValue };
+  null | boolean | number | string | CanonicalValue[] | { [key: string]: CanonicalValue };
 
 export interface CtfPoolPolicy {
   rateN: bigint;

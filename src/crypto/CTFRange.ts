@@ -287,10 +287,7 @@ function positiveCounterAmount(value: AmountLike): Amount {
 }
 
 export type CtfSettlementRecoveryClassification =
-  | 'confirmed'
-  | 'waiting'
-  | 'refundable'
-  | 'reconciling';
+  'confirmed' | 'waiting' | 'refundable' | 'reconciling';
 
 export type CtfRangeRecoveryQuery =
   | {
