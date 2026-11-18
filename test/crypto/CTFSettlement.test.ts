@@ -835,7 +835,7 @@ describe('NUT-CTF deterministic range material', () => {
 });
 
 describe('NUT-07/NUT-09 settlement recovery classification', () => {
-  test('uses restored output first, otherwise classifies only definitive input states', () => {
+  test('classifies definitive input states before restored outputs', () => {
     expect(
       classifyCtfSettlementRecovery({
         inputStates: [proofState('a', 'SPENT')],
@@ -919,6 +919,89 @@ describe('NUT-07/NUT-09 settlement recovery classification', () => {
           expiry: 100,
         }),
       ).toBe('reconciling');
+    }
+  });
+
+  test('lets exact all-UNSPENT inputs decide over any restored output', () => {
+    // A NUT-03 swap spends its inputs and signs its outputs together. An output
+    // signed while every input is unspent was signed by another operation.
+    const outputRecoveries = [
+      unknownOutputRecovery(['o1', 'o2', 'o3'], ['o2']),
+      unknownOutputRecovery(['o1', 'o2', 'o3'], ['o2'], false),
+      unknownOutputRecovery(['o1', 'o2', 'o3'], ['o1', 'o2', 'o3']),
+      knownOutputRecovery(['o1', 'o2'], ['o1']),
+      knownOutputRecovery(['o1', 'o2'], ['o1', 'o2']),
+    ];
+    for (const outputRecovery of outputRecoveries) {
+      for (const [now, expected] of [
+        [99, 'waiting'],
+        [100, 'refundable'],
+        [101, 'refundable'],
+      ] as const) {
+        expect(
+          classifyCtfSettlementRecovery({
+            inputStates: [proofState('a', 'UNSPENT'), proofState('b', 'UNSPENT')],
+            expectedInputYs: ['a', 'b'],
+            outputRecovery,
+            now,
+            expiry: 100,
+          }),
+        ).toBe(expected);
+      }
+    }
+  });
+
+  test('keeps restored outputs nonterminal when inputs are not exact and all UNSPENT', () => {
+    for (const inputStates of [
+      [proofState('a', 'UNSPENT')],
+      [proofState('a', 'UNSPENT'), proofState('b', 'PENDING')],
+      [proofState('a', 'PENDING'), proofState('b', 'PENDING')],
+      [proofState('a', 'UNSPENT'), proofState('b', 'SPENT')],
+    ]) {
+      expect(
+        classifyCtfSettlementRecovery({
+          inputStates,
+          expectedInputYs: ['a', 'b'],
+          outputRecovery: unknownOutputRecovery(['o1', 'o2', 'o3'], ['o2'], false),
+          now: 100,
+          expiry: 100,
+        }),
+      ).toBe('reconciling');
+    }
+  });
+
+  test('confirms a definitive output restore only when every exact input is SPENT', () => {
+    for (const outputRecovery of [
+      unknownOutputRecovery(['o1', 'o2', 'o3'], ['o1', 'o3']),
+      knownOutputRecovery(['o1', 'o2'], ['o1', 'o2']),
+    ]) {
+      expect(
+        classifyCtfSettlementRecovery({
+          inputStates: [proofState('a', 'SPENT'), proofState('b', 'SPENT')],
+          expectedInputYs: ['a', 'b'],
+          outputRecovery,
+          now: 100,
+          expiry: 100,
+        }),
+      ).toBe('confirmed');
+      for (const inputStates of [
+        [proofState('a', 'SPENT')],
+        [proofState('a', 'SPENT'), proofState('a', 'SPENT')],
+        [proofState('a', 'SPENT'), proofState('c', 'SPENT')],
+        [proofState('a', 'SPENT'), proofState('b', 'PENDING')],
+        [proofState('a', 'PENDING'), proofState('b', 'PENDING')],
+        [proofState('a', 'SPENT'), proofState('b', 'UNSPENT')],
+      ]) {
+        expect(
+          classifyCtfSettlementRecovery({
+            inputStates,
+            expectedInputYs: ['a', 'b'],
+            outputRecovery,
+            now: 100,
+            expiry: 100,
+          }),
+        ).toBe('reconciling');
+      }
     }
   });
 

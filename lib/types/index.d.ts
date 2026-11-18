@@ -527,6 +527,13 @@ export declare class AuthManager implements AuthProvider {
 
     /**
      * Classify an exact recovery observation without inventing a terminal state.
+     *
+     * The exact input states decide first. A NUT-03 swap spends its inputs and signs its outputs in one
+     * commit. So when every exact input is `UNSPENT`, this operation had not committed at that check,
+     * whatever NUT-09 returned: a restored output was signed by another operation, or the commit came
+     * after the check. A refund after expiry stays safe, because the mint refuses it once the inputs
+     * are spent, and the next recovery classifies again. Only when every exact input is `SPENT` can the
+     * restored outputs confirm the result. Any other input observation stays nonterminal.
      */
     export declare function classifyCtfSettlementRecovery(input: {
         inputStates: ProofState[];

@@ -436,6 +436,13 @@ export function deriveCtfRangeRecoverySelection(
 
 /**
  * Classify an exact recovery observation without inventing a terminal state.
+ *
+ * The exact input states decide first. A NUT-03 swap spends its inputs and signs its outputs in one
+ * commit. So when every exact input is `UNSPENT`, this operation had not committed at that check,
+ * whatever NUT-09 returned: a restored output was signed by another operation, or the commit came
+ * after the check. A refund after expiry stays safe, because the mint refuses it once the inputs
+ * are spent, and the next recovery classifies again. Only when every exact input is `SPENT` can the
+ * restored outputs confirm the result. Any other input observation stays nonterminal.
  */
 export function classifyCtfSettlementRecovery(input: {
   inputStates: ProofState[];
@@ -456,11 +463,12 @@ export function classifyCtfSettlementRecovery(input: {
   ) {
     throw new CTSError('recovery timestamps must be non-negative safe integers');
   }
-  if (hasDefinitiveOutputRecovery(input.outputRecovery)) return 'confirmed';
-  if (input.outputRecovery.restoredOutputBs.length > 0) return 'reconciling';
   if (!hasExactInputStates(input.inputStates, input.expectedInputYs)) return 'reconciling';
-  if (!input.inputStates.every(({ state }) => state === 'UNSPENT')) return 'reconciling';
-  return input.now >= input.expiry ? 'refundable' : 'waiting';
+  if (input.inputStates.every(({ state }) => state === 'UNSPENT')) {
+    return input.now >= input.expiry ? 'refundable' : 'waiting';
+  }
+  if (!input.inputStates.every(({ state }) => state === 'SPENT')) return 'reconciling';
+  return hasDefinitiveOutputRecovery(input.outputRecovery) ? 'confirmed' : 'reconciling';
 }
 
 /**
