@@ -136,6 +136,27 @@ class Mint {
   }
 
   /**
+   * Get a fresh request override and its HTTP status for one call. The status stays undefined when
+   * the configured transport supplies no response metadata.
+   */
+  get requestWithStatus(): { request: RequestFn; readonly status: number | undefined } {
+    let status: number | undefined;
+    return {
+      request: (args) =>
+        this._request({
+          ...args,
+          onResponseMeta: (meta) => {
+            status = meta.status;
+            args.onResponseMeta?.(meta);
+          },
+        }),
+      get status() {
+        return status;
+      },
+    };
+  }
+
+  /**
    * Metadata from the most recent HTTP response, including rate-limit headers.
    *
    * `undefined` before any request has been made.

@@ -2686,6 +2686,14 @@ export declare class AuthManager implements AuthProvider {
            });
            get mintUrl(): string;
            /**
+            * Get a fresh request override and its HTTP status for one call. The status stays undefined
+            * when the configured transport supplies no response metadata.
+            */
+           get requestWithStatus(): {
+               request: RequestFn;
+               readonly status: number | undefined;
+           };
+           /**
             * Metadata from the most recent HTTP response, including rate-limit headers.
             *
             * `undefined` before any request has been made.

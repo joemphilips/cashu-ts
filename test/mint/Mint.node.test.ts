@@ -70,6 +70,22 @@ afterAll(() => {
 });
 
 describe('Mint normalization', () => {
+  it('keeps restore status local to each request with the configured transport', async () => {
+    const statuses = [200, 503, undefined];
+    const mint = new Mint(mintUrl, {
+      customRequest: (args) => {
+        const status = statuses.shift();
+        if (status !== undefined) {
+          args.onResponseMeta?.({ endpoint: args.endpoint, status, headers: new Headers() });
+        }
+        return makeRequest({ outputs: [], signatures: [] })(args);
+      },
+    });
+    const calls = statuses.map(() => mint.requestWithStatus);
+    await Promise.all(calls.map((call) => mint.restore({ outputs: [] }, call.request)));
+    expect(calls.map((call) => call.status)).toEqual([200, 503, undefined]);
+  });
+
   it('caches getLazyMintInfo after the first request', async () => {
     const requestSpy = vi.fn(async () => ({
       name: 'mint',
