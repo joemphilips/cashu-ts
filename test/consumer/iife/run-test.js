@@ -14,7 +14,7 @@ async function runIIFETest() {
   let browser = null;
   try {
     // Step 6: Launch headless browser
-    browser = await chromium.launch({ headless: true });
+    browser = await chromium.launch({ headless: true, chromiumSandbox: true });
     const page = await browser.newPage();
     page.on('console', (msg) => console.log('Browser console:', msg.text()));
     page.on('pageerror', (error) => {

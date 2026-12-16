@@ -98,7 +98,7 @@
     "mock-socket": "^9.3.1",
     "msw": "^2.14.2",
     "node-fetch": "^3.3.2",
-    "playwright": "^1.59.1",
+    "playwright": "1.64.1",
     "prettier": "^3.8.3",
     "prettier-plugin-jsdoc": "^1.8.0",
     "replace-in-file": "^8.4.0",

@@ -126,7 +126,7 @@ export default defineConfig(({ command }) => {
             globals: true,
             testTimeout,
             browser: {
-              provider: playwright(),
+              provider: playwright({ launchOptions: { chromiumSandbox: true } }),
               api: {
                 host: '127.0.0.1',
               },
@@ -164,7 +164,7 @@ export default defineConfig(({ command }) => {
             globals: true,
             testTimeout,
             browser: {
-              provider: playwright(),
+              provider: playwright({ launchOptions: { chromiumSandbox: true } }),
               api: {
                 host: '127.0.0.1',
               },
